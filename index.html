@@ -3,6 +3,30 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+      (function () {
+        try {
+          var proto = Object.getPrototypeOf(window);
+          var ownDesc = Object.getOwnPropertyDescriptor(window, 'fetch');
+          var protoDesc = proto ? Object.getOwnPropertyDescriptor(proto, 'fetch') : null;
+          var d = ownDesc || protoDesc;
+          if (d && d.get && !d.set && (!ownDesc || ownDesc.configurable)) {
+            var origGet = d.get;
+            var overrideFetch = null;
+            Object.defineProperty(window, 'fetch', {
+              configurable: true,
+              enumerable: d.enumerable !== false,
+              get: function () {
+                return overrideFetch || origGet.call(window);
+              },
+              set: function (v) {
+                overrideFetch = v;
+              }
+            });
+          }
+        } catch (_) {}
+      })();
+    </script>
     <title>ExamReady Tools – Free Photo, Signature &amp; Exam Form Tools</title>
     <meta
       name="description"
